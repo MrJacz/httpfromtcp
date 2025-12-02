@@ -14,20 +14,23 @@ const port = ":42069"
 func main() {
 	listener, err := net.Listen("tcp", port)
 	if err != nil {
-		log.Fatal("error", err)
+		log.Fatalf("error listening for TCP traffic: %s\n", err.Error())
 	}
 
 	defer listener.Close()
 
+	fmt.Println("Listening for TCP traffic on", port)
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
-			log.Fatal("error", err)
+			log.Fatalf("error: %s\n", err.Error())
 		}
+		fmt.Println("Accepted connection from", conn.RemoteAddr())
 
 		for line := range getLinesChannel(conn) {
-			fmt.Printf("read: %s\n", line)
+			fmt.Println(line)
 		}
+		fmt.Println("Connection to ", conn.RemoteAddr(), "closed")
 	}
 }
 
